@@ -12,21 +12,25 @@ COPY scripts/convert-portal/vendor/processor.js scripts/convert-portal/vendor/pr
 COPY scripts/convert-portal/vendor/webgl/pipeline.js scripts/convert-portal/vendor/webgl/pipeline.js
 RUN npm run build -w @wally/web
 
-FROM python:3.12-bookworm
+FROM python:3.12-bookworm AS dither
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gcc \
+  && rm -rf /var/lib/apt/lists/*
+COPY server/epaper_dither.c /tmp/epaper_dither.c
+RUN gcc -shared -fPIC -O3 -I/usr/local/include/python3.12 -o /tmp/_epaper_dither.so /tmp/epaper_dither.c -lm
+
+FROM python:3.12-slim-bookworm
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
-    chromium \
+    chromium-headless-shell \
     fonts-dejavu-core \
-    gcc \
-    libjpeg62-turbo-dev \
-    zlib1g-dev \
   && rm -rf /var/lib/apt/lists/* \
   && useradd --create-home --uid 1000 wally
 RUN pip install --no-cache-dir pillow
 WORKDIR /opt/wally
 COPY server /opt/wally/server
 COPY apps/web/src/overlay.ts /opt/wally/apps/web/src/overlay.ts
-RUN gcc -shared -fPIC -O3 -I/usr/local/include/python3.12 -o /opt/wally/server/_epaper_dither.so /opt/wally/server/epaper_dither.c -lm
+COPY --from=dither /tmp/_epaper_dither.so /opt/wally/server/_epaper_dither.so
 COPY --from=web /src/apps/web/dist /opt/wally/web
 COPY seed /opt/wally/seed
 COPY docker/entrypoint.sh /entrypoint.sh
