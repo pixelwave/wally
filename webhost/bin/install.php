@@ -56,6 +56,9 @@ if ($count === 0 && is_file($seed . "/library.json")) {
             }
             copy($source, $data . "/raw/{$imageId}.jpg");
             chmod($data . "/raw/{$imageId}.jpg", 0600);
+            $style = is_array($picture["style"] ?? null) ? $picture["style"] : null;
+            wally_write_thumb($data . "/raw/{$imageId}.jpg", $data . "/thumbs/{$imageId}.jpg", $style);
+            wally_write_preview($data . "/raw/{$imageId}.jpg", $data . "/previews/{$imageId}.jpg", $style);
         }
         wally_save_library($library);
         wally_meta_set("auto_populate", "1");
