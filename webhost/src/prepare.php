@@ -308,25 +308,102 @@ function wally_forecast(string $day): array
     try {
         $payload = json_decode(wally_fetch(WALLY_OPEN_METEO . "?" . $query, 200000), true);
     } catch (RuntimeException) {
-        return ["city" => "", "high" => "", "low" => "", "rain" => "", "condition" => ""];
+        return ["city" => "", "high" => "", "low" => "", "rain" => "", "condition" => "", "days" => []];
     }
     $daily = is_array($payload) ? ($payload["daily"] ?? []) : [];
     $dates = $daily["time"] ?? [];
     $index = array_search($day, $dates, true);
     if ($index === false) {
-        return ["city" => "", "high" => "", "low" => "", "rain" => "", "condition" => ""];
+        return ["city" => "", "high" => "", "low" => "", "rain" => "", "condition" => "", "days" => []];
     }
     $high = $daily["temperature_2m_max"][$index] ?? null;
     $low = $daily["temperature_2m_min"][$index] ?? null;
     $rain = $daily["precipitation_probability_max"][$index] ?? null;
+    $code = $daily["weather_code"][$index] ?? null;
     $city = is_array($portal) ? wally_text($portal["city"] ?? "", 120) : "";
+    $date = new DateTimeImmutable($day);
+    $days = [];
+    foreach ([1, 2, 3] as $offset) {
+        $slot = $index + $offset;
+        $later = $date->modify("+{$offset} day");
+        $days[] = [
+            "weekday" => wally_weekday($later, true),
+            "temp" => wally_degrees($daily["temperature_2m_max"][$slot] ?? null),
+            "rain" => wally_percent($daily["precipitation_probability_max"][$slot] ?? null),
+            "condition" => wally_condition($daily["weather_code"][$slot] ?? null),
+        ];
+    }
     return [
         "city" => $city,
-        "high" => is_numeric($high) ? ((string) (int) round((float) $high)) . "°" : "",
-        "low" => is_numeric($low) ? ((string) (int) round((float) $low)) . "°" : "",
-        "rain" => is_numeric($rain) ? ((string) (int) round((float) $rain)) . "%" : "",
-        "condition" => "",
+        "high" => wally_degrees($high),
+        "low" => wally_degrees($low),
+        "rain" => wally_percent($rain),
+        "condition" => wally_condition($code),
+        "days" => $days,
     ];
+}
+
+function wally_degrees(mixed $value): string
+{
+    return is_numeric($value) ? ((string) (int) round((float) $value)) . "°" : "";
+}
+
+function wally_percent(mixed $value): string
+{
+    return is_numeric($value) ? ((string) (int) round((float) $value)) . "%" : "";
+}
+
+function wally_condition(mixed $code): string
+{
+    if (!is_numeric($code)) {
+        return "";
+    }
+    $code = (int) $code;
+    if ($code === 0) {
+        return "Clear";
+    }
+    if ($code === 1) {
+        return "Mainly clear";
+    }
+    if ($code === 2) {
+        return "Partly cloudy";
+    }
+    if ($code === 3) {
+        return "Overcast";
+    }
+    if ($code <= 48) {
+        return "Fog";
+    }
+    if ($code <= 57) {
+        return "Drizzle";
+    }
+    if ($code <= 67) {
+        return "Rain";
+    }
+    if ($code <= 77) {
+        return "Snow";
+    }
+    if ($code <= 82) {
+        return "Showers";
+    }
+    if ($code <= 86) {
+        return "Snow showers";
+    }
+    return "Thunder";
+}
+
+function wally_weekday(DateTimeImmutable $date, bool $short = false): string
+{
+    $names = $short
+        ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return $names[(int) $date->format("w")];
+}
+
+function wally_month(DateTimeImmutable $date): string
+{
+    $names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return $names[(int) $date->format("n") - 1];
 }
 
 function wally_events(string $day, string $zone): array
@@ -403,6 +480,7 @@ function wally_signature(string $day): ?string
         "forecast" => $forecast,
         "events" => wally_events($day, wally_active_zone()),
         "dither" => "spectra6",
+        "painter" => "tiles",
     ]);
     return hash("sha256", (string) $payload);
 }
@@ -505,25 +583,29 @@ function wally_prepare(bool $force = false): void
     }
     $forecast = wally_forecast($today);
     $events = wally_events($today, $zone);
-    $lines = [];
-    $overlayOn = ($library["overlay"]["enabled"] ?? true) !== false;
-    if ($overlayOn) {
-        $line = $today;
-        if (($forecast["high"] ?? "") !== "") {
-            $line .= "   " . $forecast["high"];
-        }
-        if (($forecast["rain"] ?? "") !== "") {
-            $line .= "   " . $forecast["rain"];
-        }
-        $lines[] = $line;
-        foreach (array_slice($events, 0, 3) as $event) {
-            $text = trim(($event[0] ?? "") . " " . ($event[1] ?? ""));
-            if ($text !== "") {
-                $lines[] = $text;
-            }
-        }
-    }
-    wally_pack_lab($raw, is_array($style) ? $style : null, $packedPath, $thumb, ["enabled" => $overlayOn, "lines" => $lines]);
+    $overlay = is_array($library["overlay"] ?? null) ? $library["overlay"] : [];
+    $forcedOn = in_array($imageId, $library["overlayOn"] ?? [], true);
+    $forcedOff = in_array($imageId, $library["overlayOff"] ?? [], true);
+    $overlayOn = $forcedOn || ((($overlay["enabled"] ?? true) !== false) && !$forcedOff);
+    $when = new DateTimeImmutable($today);
+    $html = is_string($overlay["html"] ?? null) ? $overlay["html"] : "";
+    $notes = [
+        "enabled" => $overlayOn,
+        "template" => wally_text($overlay["templateId"] ?? "tiles", 40),
+        "night" => str_contains($html, "is-night"),
+        "weekday" => wally_weekday($when),
+        "day" => $when->format("j"),
+        "month" => wally_month($when),
+        "year" => $when->format("Y"),
+        "city" => $forecast["city"] ?? "",
+        "high" => $forecast["high"] ?? "",
+        "low" => $forecast["low"] ?? "",
+        "rain" => $forecast["rain"] ?? "",
+        "condition" => $forecast["condition"] ?? "",
+        "events" => $events,
+        "forecast" => $forecast["days"] ?? [],
+    ];
+    wally_pack_lab($raw, is_array($style) ? $style : null, $packedPath, $thumb, $notes);
     $packedSize = filesize($packedPath);
     file_put_contents($stampPath, json_encode([
         "date" => $today,
