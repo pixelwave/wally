@@ -592,7 +592,7 @@ function wally_prepare(bool $force = false): void
     $notes = [
         "enabled" => $overlayOn,
         "template" => wally_text($overlay["templateId"] ?? "tiles", 40),
-        "night" => str_contains($html, "is-night"),
+        "night" => str_contains($html, 'class="tiles is-night"') || str_contains($html, "class='tiles is-night'"),
         "weekday" => wally_weekday($when),
         "day" => $when->format("j"),
         "month" => wally_month($when),
