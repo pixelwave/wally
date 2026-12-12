@@ -26,7 +26,9 @@ After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead 
 
 A webspace has no long-running process. PHP serves the portal. One cron job, every five minutes, builds today's picture when it is due and downloads a new frame firmware when one has been published. Saving the library marks the picture dirty. The next cron run builds it. Run the install command once so the first picture exists before the frame asks for it.
 
-Unpack the release archive. The site the browser opens is the `public` directory inside that folder. `config.php` and `data/` stay next to `public`, not inside it.
+Download `wally-webhost.tar.gz` from the [latest release](https://github.com/pixelwave/wally/releases) and unpack it. The folder is named `wally`. The site the browser opens is the `public` directory inside that folder. `config.php` and `data/` stay next to `public`, not inside it.
+
+PHP needs the `gd`, `curl`, and `pdo_mysql` extensions. `bin/install.php` stops if `gd` or `curl` is missing.
 
 1. In the host's database panel, create a MariaDB database for this install. Do not reuse another project's database. Copy the host, the database name, the user, and the password into `config.php`. On IONOS the host looks like `db123.hosting-data.io`. It is not `localhost`. The panel shows a separate user, usually `dbu` followed by digits.
 2. Copy `config.example.php` to `config.php` and fill in those four values.
@@ -51,6 +53,10 @@ The five-minute job is a server crontab. The IONOS page **Hosting â†’ Cronjobs â
 On a contract created before 21 July 2026 the home directory starts with `/homepages/`, not `/home/www/`. `pwd` after login shows `htdocs`; `php8.4-cli -r "echo realpath('bin/cron.php');"` prints the path to put in the line. The job only starts the scheduler. The pull hour stays in Settings.
 
 Docker paints the overlay from its HTML. On a webspace the same portal is served, and the picture for the frame is drawn with PHP: the day, the forecast, and up to three appointments. Shared hosting does not provide the browser the container uses.
+
+## Frame
+
+On the frame's setup page, **Wally address** is the site origin. Use `https://` and no path, for example `https://wally.example`. The frame checks in at `https://wally.example/api/device/report` and downloads the picture from `https://wally.example/wally`. **Wally password** is the portal password from Settings.
 
 ## Firmware
 
