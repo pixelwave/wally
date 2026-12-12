@@ -8,6 +8,8 @@ require dirname(__DIR__) . "/src/prepare.php";
 require dirname(__DIR__) . "/src/frame.php";
 require dirname(__DIR__) . "/src/update.php";
 
+wally_adopt_frame_look();
+
 $path = parse_url((string) ($_SERVER["REQUEST_URI"] ?? "/"), PHP_URL_PATH);
 $path = is_string($path) ? $path : "/";
 $method = (string) ($_SERVER["REQUEST_METHOD"] ?? "GET");

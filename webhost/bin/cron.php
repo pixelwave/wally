@@ -13,6 +13,7 @@ require dirname(__DIR__) . "/src/prepare.php";
 require dirname(__DIR__) . "/src/frame.php";
 require dirname(__DIR__) . "/src/update.php";
 
+wally_adopt_frame_look();
 wally_cron();
 try {
     wally_portal_autoupdate();

@@ -196,6 +196,13 @@ function wally_install_portal_release(string $tag): void
             wally_swap_tree($root . "/" . $name, $package . "/" . $name);
             wally_chmod_public($root . "/" . $name);
         }
+        if (is_file($package . "/seed/frame.json")) {
+            if (!is_dir($root . "/seed")) {
+                mkdir($root . "/seed", 0705, true);
+            }
+            copy($package . "/seed/frame.json", $root . "/seed/frame.json");
+            chmod($root . "/seed/frame.json", 0604);
+        }
         foreach (["schema.sql", "config.example.php", "version.txt"] as $name) {
             if (!is_file($package . "/" . $name)) {
                 continue;
@@ -234,6 +241,56 @@ function wally_install_portal_release(string $tag): void
         }
         flock($lock, LOCK_UN);
         fclose($lock);
+    }
+}
+
+function wally_look_numbers(array $look): ?array
+{
+    $glass = $look["glass"] ?? null;
+    $segments = $look["segments"] ?? null;
+    $cast = $look["cast"] ?? null;
+    if (!is_array($glass) || !is_array($segments) || !is_array($cast)) {
+        return null;
+    }
+    return [
+        (int) ($glass["strength"] ?? -1),
+        (int) ($glass["angle"] ?? -1),
+        (int) ($glass["shift"] ?? -1),
+        (int) ($segments["top"] ?? -999),
+        (int) ($segments["right"] ?? -999),
+        (int) ($segments["bottom"] ?? -999),
+        (int) ($segments["left"] ?? -999),
+        (int) ($cast["x"] ?? -999),
+        (int) ($cast["y"] ?? -999),
+        (int) ($cast["blur"] ?? -999),
+        (int) ($cast["strength"] ?? -999),
+        (string) ($cast["color"] ?? ""),
+    ];
+}
+
+function wally_adopt_frame_look(): void
+{
+    $path = wally_data() . "/frame.json";
+    $next = [
+        "frame" => ["color" => "#826b59", "grain" => true],
+        "glass" => ["enabled" => true, "strength" => 50, "angle" => 345, "shift" => 63],
+        "segments" => ["top" => -10, "right" => 7, "bottom" => 14, "left" => 0],
+        "cast" => ["x" => 18, "y" => 20, "blur" => 40, "strength" => 45, "color" => "#46301c"],
+    ];
+    $encoded = json_encode($next, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+    if (!is_file($path)) {
+        file_put_contents($path, $encoded);
+        chmod($path, 0600);
+        return;
+    }
+    $current = json_decode((string) file_get_contents($path), true);
+    if (!is_array($current)) {
+        return;
+    }
+    $previous = [70, 118, 28, 0, 0, 0, 0, 0, 22, 28, 28, "#46301c"];
+    if (wally_look_numbers($current) === $previous) {
+        file_put_contents($path, $encoded);
+        chmod($path, 0600);
     }
 }
 

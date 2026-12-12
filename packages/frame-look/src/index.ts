@@ -18,9 +18,9 @@ const SEGMENT_KEY = "wally-preview-segment-default";
 const CAST_KEY = "wally-preview-cast-default";
 
 export const FRAME_FACTORY: FrameSettings = { color: "#826b59", grain: true };
-export const GLASS_FACTORY: GlassSettings = { enabled: true, strength: 70, angle: 118, shift: 28 };
-export const SEGMENT_FACTORY: SegmentSettings = { top: 0, right: 0, bottom: 0, left: 0 };
-export const CAST_FACTORY: CastSettings = { x: 0, y: 22, blur: 28, strength: 28, color: "#46301c" };
+export const GLASS_FACTORY: GlassSettings = { enabled: true, strength: 50, angle: 345, shift: 63 };
+export const SEGMENT_FACTORY: SegmentSettings = { top: -10, right: 7, bottom: 14, left: 0 };
+export const CAST_FACTORY: CastSettings = { x: 18, y: 20, blur: 40, strength: 45, color: "#46301c" };
 
 function readLocal(key: string): unknown {
   try {
