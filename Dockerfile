@@ -5,6 +5,11 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages packages
 RUN npm ci
 COPY apps/web apps/web
+COPY versions/releases.json versions/releases.json
+COPY scripts/convert-portal/vendor/palettes.js scripts/convert-portal/vendor/palettes.js
+COPY scripts/convert-portal/vendor/presets.js scripts/convert-portal/vendor/presets.js
+COPY scripts/convert-portal/vendor/processor.js scripts/convert-portal/vendor/processor.js
+COPY scripts/convert-portal/vendor/webgl/pipeline.js scripts/convert-portal/vendor/webgl/pipeline.js
 RUN npm run build -w @wally/web
 
 FROM python:3.12-bookworm
