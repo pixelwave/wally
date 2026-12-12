@@ -20,6 +20,11 @@ COPY server/epaper_dither.c /tmp/epaper_dither.c
 RUN gcc -shared -fPIC -O3 -I/usr/local/include/python3.12 -o /tmp/_epaper_dither.so /tmp/epaper_dither.c -lm
 
 FROM python:3.12-slim-bookworm
+ARG WALLY_VERSION=dev
+LABEL org.opencontainers.image.title="Wally" \
+      org.opencontainers.image.source="https://github.com/pixelwave/wally" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="${WALLY_VERSION}"
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     chromium-headless-shell \
