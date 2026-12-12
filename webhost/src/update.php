@@ -192,7 +192,10 @@ function wally_install_portal_release(string $tag): void
         if ($packedVersion !== $tag || !is_file($package . "/public/index.php") || !is_file($package . "/src/bootstrap.php") || !is_file($package . "/bin/cron.php")) {
             throw new RuntimeException("The release archive is not a portal package");
         }
-        foreach (["public", "src", "bin", "fonts"] as $name) {
+        foreach (["public", "src", "bin", "fonts", "py"] as $name) {
+            if (!is_dir($package . "/" . $name)) {
+                continue;
+            }
             wally_swap_tree($root . "/" . $name, $package . "/" . $name);
             wally_chmod_public($root . "/" . $name);
         }
@@ -218,13 +221,13 @@ function wally_install_portal_release(string $tag): void
                 wally_pdo()->exec($statement);
             }
         }
-        foreach (["public", "src", "bin", "fonts"] as $name) {
+        foreach (["public", "src", "bin", "fonts", "py"] as $name) {
             wally_rrmdir($root . "/" . $name . ".bak");
         }
         wally_meta_set("portal_release_available", "");
         wally_meta_set("portal_release_checked", (string) time());
     } catch (Throwable $error) {
-        foreach (["public", "src", "bin", "fonts"] as $name) {
+        foreach (["public", "src", "bin", "fonts", "py"] as $name) {
             $backup = $root . "/" . $name . ".bak";
             if (is_dir($backup) && !is_dir($root . "/" . $name)) {
                 rename($backup, $root . "/" . $name);

@@ -12,6 +12,8 @@ require dirname(__DIR__) . "/src/library.php";
 require dirname(__DIR__) . "/src/prepare.php";
 require dirname(__DIR__) . "/src/frame.php";
 
+wally_ensure_py();
+
 if (!function_exists("imagecreatetruecolor") || !function_exists("curl_init")) {
     fwrite(STDERR, "PHP needs the gd and curl extensions.\n");
     exit(1);
