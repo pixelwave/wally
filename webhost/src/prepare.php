@@ -406,6 +406,19 @@ function wally_signature(string $day): ?string
     return hash("sha256", (string) $payload);
 }
 
+function wally_prepare_now(): void
+{
+    wally_meta_set("needs_prepare", "1");
+    if (function_exists("set_time_limit")) {
+        set_time_limit(120);
+    }
+    try {
+        wally_prepare(false);
+    } catch (Throwable) {
+        // The five-minute cron retries while the flag stays set.
+    }
+}
+
 function wally_prepare(bool $force = false): void
 {
     $zone = wally_active_zone();

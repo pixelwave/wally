@@ -67,7 +67,7 @@ function wally_route(string $method, string $path): never
             wally_json(400, ["ok" => false]);
         }
         wally_save_library($data);
-        wally_meta_set("needs_prepare", "1");
+        wally_prepare_now();
         wally_json(200, wally_library());
     }
     if ($path === "/library.json" && $method === "POST") {
@@ -76,7 +76,7 @@ function wally_route(string $method, string $path): never
         wally_meta_set("random_if_empty", ($data["randomIfEmpty"] ?? false) === true ? "1" : "0");
         wally_meta_set("auto_populate", ($data["autoPopulate"] ?? false) === true ? "1" : "0");
         wally_apply_plan(wally_today());
-        wally_meta_set("needs_prepare", "1");
+        wally_prepare_now();
         wally_json(200, wally_library());
     }
 
@@ -94,7 +94,7 @@ function wally_route(string $method, string $path): never
             wally_delete_files($imageId);
             $statement = wally_pdo()->prepare("DELETE FROM pictures WHERE id = ?");
             $statement->execute([$imageId]);
-            wally_meta_set("needs_prepare", "1");
+            wally_prepare_now();
             http_response_code(204);
             exit;
         }
@@ -143,7 +143,7 @@ function wally_route(string $method, string $path): never
             "UPDATE frames SET update_time = ?, timezone = ?, schedule_pending = 1, timezone_pending = ? WHERE id = ?"
         );
         $statement->execute([$time, $zone !== "" ? $zone : null, array_key_exists("timezone", $data) ? 1 : (int) $row["timezone_pending"], $row["id"]]);
-        wally_meta_set("needs_prepare", "1");
+        wally_prepare_now();
         wally_json(200, ["ok" => true]);
     }
     if ($path === "/api/device/firmware" && $method === "POST") {
@@ -222,7 +222,7 @@ function wally_route(string $method, string $path): never
         } else {
             wally_meta_set("calendar_url", wally_public_url($url));
         }
-        wally_meta_set("needs_prepare", "1");
+        wally_prepare_now();
         wally_json(200, ["ok" => true, "configured" => $url !== "", "url" => wally_meta("calendar_url") ?? ""]);
     }
     if ($path === "/api/weather" && $method === "GET") {
@@ -273,7 +273,7 @@ function wally_route(string $method, string $path): never
                 $record["customColors"][$index] = is_string($color) && preg_match("/^#[0-9a-fA-F]{6}$/", $color) ? strtolower($color) : null;
             }
             wally_meta_set("portal", json_encode($record, JSON_UNESCAPED_SLASHES));
-            wally_meta_set("needs_prepare", "1");
+            wally_prepare_now();
         }
         $stored = json_decode(wally_meta("portal") ?? "", true);
         wally_json(200, ["ok" => true, "stored" => is_array($stored), "portal" => is_array($stored) ? $stored : new stdClass()]);
@@ -313,7 +313,7 @@ function wally_route(string $method, string $path): never
     }
     if ($path === "/api/assemble" && $method === "POST") {
         wally_require_session();
-        wally_meta_set("needs_prepare", "1");
+        wally_prepare_now();
         wally_json(200, ["ok" => true, "date" => wally_today()]);
     }
     if ($path === "/api/database" && $method === "GET") {
