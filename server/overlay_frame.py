@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 import tempfile
 from datetime import datetime, timedelta
@@ -219,6 +220,33 @@ def apply_daily(values: dict[str, str], day: str, daily: dict) -> bool:
     return True
 
 
+def browser_command(shot: Path, page: str) -> list[str]:
+    """Screenshot the overlay page. The image ships the headless shell; a full Chromium install still works."""
+    shell = shutil.which("chromium-headless-shell")
+    if shell:
+        return [
+            shell,
+            "--disable-gpu",
+            "--no-sandbox",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=1",
+            "--window-size=1200,1600",
+            f"--screenshot={shot}",
+            page,
+        ]
+    return [
+        "chromium",
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--hide-scrollbars",
+        "--force-device-scale-factor=1",
+        "--window-size=1200,1600",
+        f"--screenshot={shot}",
+        page,
+    ]
+
+
 def paint_overlay(image: Image.Image, html: str, day: str, events: list[tuple[str, str]] | None = None, values: dict[str, str] | None = None) -> Image.Image:
     """Return the transformed frame with the overlay drawn on it."""
     clean = sanitize_overlay(fill_overlay(html, values if values is not None else overlay_values(day, events)))
@@ -255,17 +283,7 @@ def paint_overlay(image: Image.Image, html: str, day: str, events: list[tuple[st
         )
         shot = root / "shot.png"
         subprocess.run(
-            [
-                "chromium",
-                "--headless=new",
-                "--disable-gpu",
-                "--no-sandbox",
-                "--hide-scrollbars",
-                "--force-device-scale-factor=1",
-                "--window-size=1200,1600",
-                f"--screenshot={shot}",
-                page.as_uri(),
-            ],
+            browser_command(shot, page.as_uri()),
             check=True,
             timeout=40,
             capture_output=True,
