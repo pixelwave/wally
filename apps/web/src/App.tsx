@@ -141,7 +141,7 @@ function Footer() {
     <footer className="site-foot">
       <div className="foot-inner">
         <span>© 2026 WALLY. All rights reserved.</span>
-        <a href="#/documentation">
+        <a href="https://github.com/pixelwave/wally" target="_blank" rel="noopener noreferrer">
           <BookOpen size={13} strokeWidth={1.75} aria-hidden="true" />
           <span>Documentation</span>
         </a>
