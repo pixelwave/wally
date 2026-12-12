@@ -473,6 +473,7 @@ def frame_signature(zone_name: str) -> str | None:
             "overlay": overlay,
             "overlayPainted": True,
             "overlayActive": bool(forced_on or (enabled and not forced_off)),
+            "dither": "spectra6",
             "forecast": {key: forecast.get(key) for key in ("city", "high", "low", "rain", "condition", "temp")},
         },
         sort_keys=True,

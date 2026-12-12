@@ -218,10 +218,7 @@ static int run(const unsigned char *rgb, int width, int height,
                float exposure, float saturation, float contrast, float strength,
                float shadow, float highlight, float midpoint,
                int tone_mode, int method, int algorithm, int compress,
-               unsigned char *out) {
-    static const unsigned char perceived[18] = {
-        0, 0, 0, 255, 255, 255, 255, 255, 0, 255, 0, 0, 0, 0, 255, 0, 255, 0
-    };
+               const unsigned char *perceived, unsigned char *out) {
     static const unsigned char sprites[6] = {0x0F, 0x00, 0x0B, 0x06, 0x0D, 0x02};
     float pal[INK_COUNT][3];
     float lab[INK_COUNT][3];
@@ -283,7 +280,9 @@ int main(int argc, char **argv) {
     double exposure, saturation, contrast, strength, shadow, highlight, midpoint;
     size_t n;
     unsigned char *rgb, *out;
-    if (argc != 13) return 2;
+    unsigned char perceived[18];
+    int i;
+    if (argc != 32) return 2;
     width = atoi(argv[1]);
     height = atoi(argv[2]);
     exposure = atof(argv[3]);
@@ -296,7 +295,8 @@ int main(int argc, char **argv) {
     tone_mode = atoi(argv[10]);
     method = atoi(argv[11]);
     algorithm = atoi(argv[12]);
-    compress = 0;
+    compress = atoi(argv[13]);
+    for (i = 0; i < 18; i++) perceived[i] = (unsigned char) atoi(argv[14 + i]);
     if (width <= 0 || height <= 0 || (width % 2) != 0) return 2;
     n = (size_t) width * (size_t) height;
     rgb = malloc(n * 3);
@@ -305,7 +305,7 @@ int main(int argc, char **argv) {
     if (fread(rgb, 1, n * 3, stdin) != n * 3) return 2;
     if (run(rgb, width, height, (float) exposure, (float) saturation, (float) contrast,
             (float) strength, (float) shadow, (float) highlight, (float) midpoint,
-            tone_mode, method, algorithm, compress, out) != 0) return 1;
+            tone_mode, method, algorithm, compress, perceived, out) != 0) return 1;
     if (fwrite(out, 1, n, stdout) != n) return 1;
     free(rgb);
     free(out);
