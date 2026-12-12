@@ -5,9 +5,9 @@ is the T133A01 sprite buffer, zlib-compressed. The ESP32 inflates it on the
 heap and copies it into the display buffer. It does not resize, dither, or
 snap colors.
 
-The dither matches the six command colors the T133A01 driver already maps
-to the inks. Those values are the same on every EE02. There is no per-panel
-calibration.
+The dither matches the conversion portal. It chooses each ink by the Spectra 6
+perceived color, then stores the sprite index the panel already maps to that
+ink. The ESP32 does not resize or dither again.
 """
 
 from __future__ import annotations
@@ -50,12 +50,22 @@ COMMAND = {
     "blue": (0, 0, 255),
     "green": (0, 255, 0),
 }
+# Pigment colors from the conversion portal. The dither measures against these.
+# The packed file still stores sprite indexes, not these bytes.
+PERCEIVED = {
+    "black": (2, 2, 2),
+    "white": (190, 200, 200),
+    "yellow": (205, 202, 0),
+    "red": (135, 19, 0),
+    "blue": (5, 64, 158),
+    "green": (39, 102, 60),
+}
 # Screen-sized preview. Same aspect as 1200×1600. Send still builds the full panel.
 PREVIEW_WIDTH = 480
 PREVIEW_HEIGHT = 640
 
-# Tone recipes. They change the photograph before the six command colors.
-# Dynamic-range compression stays off: it needs a measured black and white.
+# Tone recipes match the conversion portal. Balanced, soft, and grayscale
+# compress luminance into the perceived black and white of the panel.
 PRESETS = {
     "balanced": {
         "exposure": 1.0,
@@ -68,7 +78,7 @@ PRESETS = {
         "midpoint": 0.5,
         "colorMethod": "rgb",
         "dither": "floyd-steinberg",
-        "compressDynamicRange": False,
+        "compressDynamicRange": True,
     },
     "dynamic": {
         "exposure": 1.0,
@@ -107,7 +117,7 @@ PRESETS = {
         "midpoint": 0.5,
         "colorMethod": "rgb",
         "dither": "stucki",
-        "compressDynamicRange": False,
+        "compressDynamicRange": True,
     },
     "grayscale": {
         "exposure": 1.0,
@@ -120,7 +130,7 @@ PRESETS = {
         "midpoint": 0.5,
         "colorMethod": "lab",
         "dither": "floyd-steinberg",
-        "compressDynamicRange": False,
+        "compressDynamicRange": True,
     },
 }
 
@@ -205,6 +215,10 @@ def command_palette() -> dict[str, tuple[int, int, int]]:
     return dict(COMMAND)
 
 
+def spectra_palette() -> dict[str, tuple[int, int, int]]:
+    return dict(PERCEIVED)
+
+
 @dataclass
 class Settings:
     scale: str = "fit"
@@ -281,9 +295,9 @@ class Settings:
             dither=dither,
             rotation=_quarter_turn(raw.get("rotation")),
             mirror=bool(raw.get("mirror")),
-            compress_dynamic_range=False,
+            compress_dynamic_range=bool(base.get("compressDynamicRange")),
             skip_dither=bool(raw.get("skipDither")),
-            perceived=command_palette(),
+            perceived=spectra_palette(),
         )
 
 
@@ -317,7 +331,7 @@ def orient_image(image: Image.Image, settings: Settings) -> Image.Image:
 def fit_panel(image: Image.Image, settings: Settings, width: int, height: int) -> Image.Image:
     """Scale without stretching. Fit letterboxes. Cover center-crops. Custom zooms from fit."""
     image = orient_image(image, settings)
-    background = settings.perceived[settings.background]
+    background = COMMAND[settings.background]
     src_w, src_h = image.size
     if src_w < 1 or src_h < 1:
         raise ValueError("empty image")
@@ -365,6 +379,7 @@ def dither_indexes(image: Image.Image, settings: Settings) -> bytes:
         subprocess.check_call(["gcc", "-O3", "-o", str(binary), str(source), "-lm"])
     rgb = image.convert("RGB").tobytes()
     algorithm = 4 if settings.skip_dither else DITHERS[settings.dither]
+    palette = _perceived_bytes(settings.perceived)
     proc = subprocess.run(
         [
             str(binary),
@@ -380,6 +395,8 @@ def dither_indexes(image: Image.Image, settings: Settings) -> bytes:
             "1" if settings.tone_mode == "scurve" else "0",
             "1" if settings.color_method == "lab" else "0",
             str(algorithm),
+            "1" if settings.compress_dynamic_range else "0",
+            *[str(channel) for channel in palette],
         ],
         input=rgb,
         capture_output=True,

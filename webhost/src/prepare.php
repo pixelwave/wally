@@ -402,6 +402,7 @@ function wally_signature(string $day): ?string
         "overlay" => $library["overlay"],
         "forecast" => $forecast,
         "events" => wally_events($day, wally_active_zone()),
+        "dither" => "spectra6",
     ]);
     return hash("sha256", (string) $payload);
 }
