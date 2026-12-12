@@ -406,6 +406,57 @@ function wally_signature(string $day): ?string
     return hash("sha256", (string) $payload);
 }
 
+function wally_ensure_py(): string
+{
+    $root = wally_root();
+    $python = $root . "/pyenv/bin/python";
+    if (!is_file($python)) {
+        exec("python3 -m venv " . escapeshellarg($root . "/pyenv"), $output, $code);
+        if ($code !== 0 || !is_file($python)) {
+            throw new RuntimeException("Could not create the dither environment");
+        }
+        exec(escapeshellarg($python) . " -m pip install --disable-pip-version-check pillow", $output, $code);
+        if ($code !== 0) {
+            throw new RuntimeException("Could not install Pillow");
+        }
+    }
+    $binary = $root . "/py/wally-dither";
+    $source = $root . "/py/wally_dither.c";
+    if (!is_file($binary) || (is_file($source) && filemtime($binary) < filemtime($source))) {
+        exec("gcc -O3 -o " . escapeshellarg($binary) . " " . escapeshellarg($source) . " -lm", $output, $code);
+        if ($code !== 0 || !is_file($binary)) {
+            throw new RuntimeException("Could not build the dither");
+        }
+        chmod($binary, 0705);
+    }
+    return $python;
+}
+
+function wally_pack_lab(string $jpeg, ?array $style, string $w6p, string $thumb, array $notes): void
+{
+    $work = wally_data() . "/update";
+    if (!is_dir($work)) {
+        mkdir($work, 0700, true);
+    }
+    $styleFile = $work . "/style.json";
+    $notesFile = $work . "/notes.json";
+    $stylePayload = is_array($style) && $style !== [] ? $style : new stdClass();
+    file_put_contents($styleFile, json_encode($stylePayload));
+    file_put_contents($notesFile, json_encode($notes));
+    $python = wally_ensure_py();
+    $command = escapeshellarg($python) . " " . escapeshellarg(wally_root() . "/py/pack_frame.py") . " "
+        . escapeshellarg($jpeg) . " " . escapeshellarg($styleFile) . " " . escapeshellarg($notesFile) . " "
+        . escapeshellarg($w6p) . " " . escapeshellarg($thumb) . " 2>&1";
+    exec($command, $output, $code);
+    if ($code !== 0 || !is_file($w6p)) {
+        throw new RuntimeException("The lab dither did not pack the picture");
+    }
+    chmod($w6p, 0600);
+    if (is_file($thumb)) {
+        chmod($thumb, 0600);
+    }
+}
+
 function wally_prepare_now(): void
 {
     wally_meta_set("needs_prepare", "1");
@@ -444,37 +495,41 @@ function wally_prepare(bool $force = false): void
         }
     }
     $raw = wally_data() . "/raw/{$imageId}.jpg";
-    $framed = wally_frame_image($raw, is_array($style) ? $style : null, WALLY_PANEL_W, WALLY_PANEL_H);
     $thumb = wally_data() . "/assembled/{$today}.jpg";
     if (!is_dir(dirname($thumb))) {
         mkdir(dirname($thumb), 0700, true);
     }
-    $small = imagescale($framed, 300, 400);
-    if ($small instanceof GdImage) {
-        imagejpeg($small, $thumb . ".tmp", 80);
-        rename($thumb . ".tmp", $thumb);
-        imagedestroy($small);
-    }
-    $forecast = wally_forecast($today);
-    $events = wally_events($today, $zone);
-    if (($library["overlay"]["enabled"] ?? true) !== false) {
-        wally_paint_notes($framed, $today, $forecast, $events);
-    }
-    $packed = wally_pack($framed);
-    imagedestroy($framed);
     if (!is_dir(dirname($packedPath))) {
         mkdir(dirname($packedPath), 0700, true);
     }
-    $temp = $packedPath . ".tmp";
-    file_put_contents($temp, $packed, LOCK_EX);
-    chmod($temp, 0600);
-    rename($temp, $packedPath);
+    $forecast = wally_forecast($today);
+    $events = wally_events($today, $zone);
+    $lines = [];
+    $overlayOn = ($library["overlay"]["enabled"] ?? true) !== false;
+    if ($overlayOn) {
+        $line = $today;
+        if (($forecast["high"] ?? "") !== "") {
+            $line .= "   " . $forecast["high"];
+        }
+        if (($forecast["rain"] ?? "") !== "") {
+            $line .= "   " . $forecast["rain"];
+        }
+        $lines[] = $line;
+        foreach (array_slice($events, 0, 3) as $event) {
+            $text = trim(($event[0] ?? "") . " " . ($event[1] ?? ""));
+            if ($text !== "") {
+                $lines[] = $text;
+            }
+        }
+    }
+    wally_pack_lab($raw, is_array($style) ? $style : null, $packedPath, $thumb, ["enabled" => $overlayOn, "lines" => $lines]);
+    $packedSize = filesize($packedPath);
     file_put_contents($stampPath, json_encode([
         "date" => $today,
         "zone" => $zone,
         "sig" => $signature,
         "image" => $imageId,
-        "bytes" => strlen($packed),
+        "bytes" => $packedSize,
     ]));
     $built = wally_pdo()->prepare(
         "INSERT INTO assemblies (day, picture_id, built_at) VALUES (?, ?, ?)

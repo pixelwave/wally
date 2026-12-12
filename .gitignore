@@ -9,3 +9,6 @@ server/_epaper_dither.so
 *.sqlite
 portal.password
 .DS_Store
+webhost/py/_epaper_dither.so
+webhost/py/wally-dither
+webhost/py/__pycache__
