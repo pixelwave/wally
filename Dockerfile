@@ -31,6 +31,7 @@ WORKDIR /opt/wally
 COPY server /opt/wally/server
 COPY apps/web/src/overlay.ts /opt/wally/apps/web/src/overlay.ts
 COPY --from=dither /tmp/_epaper_dither.so /opt/wally/server/_epaper_dither.so
+COPY versions/releases.json /opt/wally/versions/releases.json
 COPY --from=web /src/apps/web/dist /opt/wally/web
 COPY seed /opt/wally/seed
 COPY docker/entrypoint.sh /entrypoint.sh

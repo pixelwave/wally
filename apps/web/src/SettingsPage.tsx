@@ -224,6 +224,7 @@ export default function SettingsPage() {
   const [forgetting, setForgetting] = useState(false);
   const [forgetArmed, setForgetArmed] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [portalAvailable, setPortalAvailable] = useState("");
   const [keyCopied, setKeyCopied] = useState(false);
   const [calendarNote, setCalendarNote] = useState("");
   const [zone, setZone] = useState("");
@@ -241,6 +242,20 @@ export default function SettingsPage() {
   const frameEpoch = useRef(0);
   const frameRef = useRef<FrameReport | null>(null);
   frameRef.current = frame;
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/portal-release", { credentials: "include", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { available?: string } | null) => {
+        if (cancelled || !data || !versionNewer(data.available, releases.web)) return;
+        setPortalAvailable(data.available || "");
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -950,6 +965,7 @@ export default function SettingsPage() {
               <p>Portal</p>
               <p className="version-meta">Version {releases.web}</p>
             </div>
+            {portalAvailable ? <p className="available">Version {portalAvailable} is available.</p> : null}
             <a className="db-link" href="#/database">
               <Database size={16} strokeWidth={1.75} aria-hidden="true" />
               Open database

@@ -147,10 +147,13 @@ PUBLIC_KEYS = (
     "autoUpdate", "updateFirmware", "updateSkipped", "state", "haKey", "ip", "trace",
 )
 RELEASES_URL = "https://api.github.com/repos/pixelwave/wally-firmware/releases?per_page=100"
+PORTAL_RELEASES_URL = "https://api.github.com/repos/pixelwave/wally/releases?per_page=100"
 RELEASE_OK_TTL = 300
 RELEASE_FAIL_TTL = 60
 _release_lock = threading.Lock()
 _release_cache = {"at": 0.0, "ok": False, "tag": None}
+_portal_release_lock = threading.Lock()
+_portal_release_cache = {"at": 0.0, "ok": False, "tag": None}
 
 
 _login_failures: dict[str, tuple[int, float]] = {}
@@ -968,8 +971,7 @@ def next_releases_url(header: str | None) -> str | None:
     return None
 
 
-def fetch_newest_release() -> tuple[bool, str | None]:
-    url: str | None = RELEASES_URL
+def fetch_releases(url: str | None) -> tuple[bool, str | None]:
     pages: list = []
     for _ in range(10):
         if not url:
@@ -990,6 +992,39 @@ def fetch_newest_release() -> tuple[bool, str | None]:
         if not url:
             break
     return True, greatest_tag(pages)
+
+
+def cached_release(url: str, cache: dict, lock: threading.Lock) -> str | None:
+    now = time.monotonic()
+    with lock:
+        age = now - float(cache["at"])
+        if cache["ok"] and age < RELEASE_OK_TTL:
+            tag = cache["tag"]
+            return tag if isinstance(tag, str) else None
+        if not cache["ok"] and cache["at"] and age < RELEASE_FAIL_TTL:
+            return None
+    ok, tag = fetch_releases(url)
+    with lock:
+        cache["at"] = time.monotonic()
+        cache["ok"] = ok
+        cache["tag"] = tag
+    return tag if ok else None
+
+
+def portal_version() -> str:
+    try:
+        data = json.loads((ROOT / "versions" / "releases.json").read_text())
+    except (OSError, json.JSONDecodeError):
+        return ""
+    text = data.get("web") if isinstance(data, dict) else ""
+    return firmware_version(text) or ""
+
+
+def portal_release_notice() -> dict:
+    current = portal_version()
+    newest = cached_release(PORTAL_RELEASES_URL, _portal_release_cache, _portal_release_lock)
+    available = newest if newest and version_newer(newest, current) else ""
+    return {"ok": True, "version": current, "available": available}
 
 
 OTA_DIR = DATA / "firmware"
@@ -1070,20 +1105,7 @@ def cached_firmware() -> str | None:
 
 
 def newest_release() -> str | None:
-    now = time.monotonic()
-    with _release_lock:
-        age = now - float(_release_cache["at"])
-        if _release_cache["ok"] and age < RELEASE_OK_TTL:
-            tag = _release_cache["tag"]
-            return tag if isinstance(tag, str) else None
-        if not _release_cache["ok"] and _release_cache["at"] and age < RELEASE_FAIL_TTL:
-            return None
-    ok, tag = fetch_newest_release()
-    with _release_lock:
-        _release_cache["at"] = time.monotonic()
-        _release_cache["ok"] = ok
-        _release_cache["tag"] = tag
-    return tag if ok else None
+    return cached_release(RELEASES_URL, _release_cache, _release_lock)
 
 
 def hours_value(value: object) -> int | None:
@@ -1145,6 +1167,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/portal":
             self._portal()
+            return
+        if path == "/api/portal-release":
+            self._portal_release()
             return
         if path == "/api/overlay-templates":
             self._overlay_templates()
@@ -1660,6 +1685,12 @@ class Handler(BaseHTTPRequestHandler):
     def _weather_body(self) -> dict:
         saved = (STORE.meta_get("weather_url") or "").strip()
         return {"ok": True, "url": saved or OPEN_METEO_FORECAST, "stored": bool(saved)}
+
+    def _portal_release(self) -> None:
+        if not session_ok(session_token(self.headers.get("Cookie"))):
+            self._json(401, {"ok": False})
+            return
+        self._json(200, portal_release_notice())
 
     def _weather(self) -> None:
         if not session_ok(session_token(self.headers.get("Cookie"))):
