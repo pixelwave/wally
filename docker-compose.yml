@@ -1,0 +1,12 @@
+services:
+  wally:
+    build: .
+    image: ghcr.io/pixelwave/wally:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - wally-data:/data
+    restart: unless-stopped
+
+volumes:
+  wally-data:

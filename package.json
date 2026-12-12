@@ -1,0 +1,15 @@
+{
+  "name": "wally",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @wally/web",
+    "dev": "npm run dev -w @wally/web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,25 @@
+WALLY
+Copyright (C) 2026 Denny Moritz
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License only.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+The license covers the WALLY program: the portal, the webspace package,
+and the container build. Pictures you upload, the library you arrange,
+and a calendar feed you connect are your data. The AGPL does not apply
+to that data.
+
+Corresponding source for an official image tag is the git tag that built
+that image, in https://github.com/pixelwave/wally
+
+The container and the webspace package draw text with DejaVu fonts.
+Those font files remain under their own license. See webhost/fonts/COPYRIGHT.

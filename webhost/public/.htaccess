@@ -1,0 +1,15 @@
+Options -Indexes
+DirectoryIndex index.html
+
+<Files "*.php">
+  Require all denied
+</Files>
+<Files "index.php">
+  Require all granted
+</Files>
+
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.php [L]

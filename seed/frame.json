@@ -1,0 +1,6 @@
+{
+  "frame": { "color": "#826b59", "grain": true },
+  "glass": { "enabled": true, "strength": 70, "angle": 118, "shift": 28 },
+  "segments": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+  "cast": { "x": 0, "y": 22, "blur": 28, "strength": 28, "color": "#46301c" }
+}
