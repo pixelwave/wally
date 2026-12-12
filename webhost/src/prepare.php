@@ -47,6 +47,16 @@ function wally_write_thumb(string $rawPath, string $thumbPath, ?array $style): v
     rename($temp, $thumbPath);
 }
 
+function wally_write_preview(string $rawPath, string $previewPath, ?array $style): void
+{
+    $framed = wally_frame_image($rawPath, $style, WALLY_PANEL_W, WALLY_PANEL_H);
+    $temp = $previewPath . ".tmp";
+    imagejpeg($framed, $temp, 90);
+    imagedestroy($framed);
+    chmod($temp, 0600);
+    rename($temp, $previewPath);
+}
+
 function wally_frame_image(string $path, ?array $style, int $width, int $height): GdImage
 {
     $source = @imagecreatefromjpeg($path);
