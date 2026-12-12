@@ -580,7 +580,10 @@ function wally_due(DateTimeImmutable $now): bool
     $stamp = wally_data() . "/prepared/stamp.json";
     $saved = is_file($stamp) ? json_decode((string) file_get_contents($stamp), true) : [];
     $today = $now->format("Y-m-d");
-    return !is_file($packed) || !is_array($saved) || ($saved["date"] ?? "") !== $today;
+    if (!is_file($packed) || !is_array($saved) || ($saved["date"] ?? "") !== $today) {
+        return true;
+    }
+    return ($saved["sig"] ?? "") !== wally_signature($today);
 }
 
 function wally_cache_firmware(): void
