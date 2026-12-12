@@ -20,7 +20,7 @@ Open `http://<host>:8080`.
 
 The `wally-data` volume holds the library, the password, and the prepared frame. Keep that volume when you update the image.
 
-After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead of building. The tag for a release is the version, for example `ghcr.io/pixelwave/wally:2026.50.1`.
+After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead of building. That tag is the update. `docker compose pull` and `docker compose up -d` install it. A release also has a version tag, for example `ghcr.io/pixelwave/wally:2026.50.2`.
 
 ## Webspace
 
@@ -50,7 +50,9 @@ The five-minute job is a server crontab. The IONOS page **Hosting → Cronjobs �
 */5 * * * * /usr/bin/php8.4-cli /homepages/…/htdocs/…/wally/bin/cron.php >> /homepages/…/htdocs/…/wally/data/cron.log 2>&1
 ```
 
-On a contract created before 21 July 2026 the home directory starts with `/homepages/`, not `/home/www/`. `pwd` after login shows `htdocs`; `php8.4-cli -r "echo realpath('bin/cron.php');"` prints the path to put in the line. The job only starts the scheduler. The pull hour stays in Settings.
+On a contract created before 21 July 2026 the home directory starts with `/homepages/`, not `/home/www/`. `pwd` after login shows `htdocs`; `php8.4-cli -r "echo realpath('bin/cron.php');"` prints the path to put in the line. The job prepares today's picture and installs a newer portal release when Auto update is on. The pull hour stays in Settings.
+
+The same cron checks GitHub for a newer `YYYY.W.R` release of this repository. Auto update is on until you turn it off under Settings → Software. An update replaces the program files and keeps `config.php` and `data/`. With Auto update off, Settings shows the newer version and an Update now button.
 
 Docker paints the overlay from its HTML. On a webspace the same portal is served, and the picture for the frame is drawn with PHP: the day, the forecast, and up to three appointments. Shared hosting does not provide the browser the container uses.
 

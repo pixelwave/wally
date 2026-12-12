@@ -6,6 +6,7 @@ require dirname(__DIR__) . "/src/bootstrap.php";
 require dirname(__DIR__) . "/src/library.php";
 require dirname(__DIR__) . "/src/prepare.php";
 require dirname(__DIR__) . "/src/frame.php";
+require dirname(__DIR__) . "/src/update.php";
 
 $path = parse_url((string) ($_SERVER["REQUEST_URI"] ?? "/"), PHP_URL_PATH);
 $path = is_string($path) ? $path : "/";
@@ -319,6 +320,29 @@ function wally_route(string $method, string $path): never
     }
     if ($path === "/api/health") {
         wally_json(200, ["ok" => true]);
+    }
+    if ($path === "/api/portal-release" && $method === "GET") {
+        wally_require_session();
+        wally_json(200, ["ok" => true] + wally_portal_release(false));
+    }
+    if ($path === "/api/portal-release" && $method === "POST") {
+        wally_require_session();
+        $data = wally_read_json(4000) ?? [];
+        if (array_key_exists("autoUpdate", $data)) {
+            wally_meta_set("portal_auto_update", $data["autoUpdate"] === true ? "1" : "0");
+        }
+        if (($data["update"] ?? false) === true) {
+            $info = wally_portal_release(true);
+            if ($info["available"] === "") {
+                wally_json(409, ["ok" => false, "error" => "No newer portal release"]);
+            }
+            try {
+                wally_install_portal_release($info["available"]);
+            } catch (Throwable) {
+                wally_json(500, ["ok" => false, "error" => "The portal update did not finish"]);
+            }
+        }
+        wally_json(200, ["ok" => true] + wally_portal_release(false));
     }
 
     if (preg_match("#^/(raw|thumbs|previews|assembled)/([A-Za-z0-9_.-]{1,120})$#", $path, $match)) {
