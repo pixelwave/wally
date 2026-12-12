@@ -1,14 +1,7 @@
 node_modules
 apps/web/dist
-webhost/data
-webhost/config.php
-webhost/public/index.html
-webhost/public/assets
 server/__pycache__
 server/_epaper_dither.so
 *.sqlite
 portal.password
 .DS_Store
-webhost/py/_epaper_dither.so
-webhost/py/wally-dither
-webhost/py/__pycache__

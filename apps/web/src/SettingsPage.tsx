@@ -224,8 +224,6 @@ export default function SettingsPage() {
   const [forgetting, setForgetting] = useState(false);
   const [forgetArmed, setForgetArmed] = useState(false);
   const [debug, setDebug] = useState(false);
-  const [portalRelease, setPortalRelease] = useState<{ version: string; available: string; autoUpdate: boolean } | null>(null);
-  const [portalBusy, setPortalBusy] = useState(false);
   const [keyCopied, setKeyCopied] = useState(false);
   const [calendarNote, setCalendarNote] = useState("");
   const [zone, setZone] = useState("");
@@ -281,20 +279,6 @@ export default function SettingsPage() {
     return () => {
       cancelled = true;
       window.clearInterval(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch("/api/portal-release", { credentials: "include", cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { version?: string; available?: string; autoUpdate?: boolean } | null) => {
-        if (cancelled || !data || typeof data.version !== "string") return;
-        setPortalRelease({ version: data.version, available: data.available || "", autoUpdate: data.autoUpdate !== false });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
     };
   }, []);
 
@@ -963,53 +947,9 @@ export default function SettingsPage() {
           <h2>Software</h2>
           <div className="versions">
             <div className="version">
-              <p>Web Portal</p>
-              <p className="version-meta">Version {portalRelease?.version || releases.web}</p>
+              <p>Portal</p>
+              <p className="version-meta">Version {releases.web}</p>
             </div>
-            {portalRelease && versionNewer(portalRelease.available, portalRelease.version) ? (
-              <p className="available">Version {portalRelease.available} is available.</p>
-            ) : null}
-            <Toggle
-              on={portalRelease?.autoUpdate !== false}
-              label="Auto update"
-              onChange={(next) => {
-                setPortalBusy(true);
-                void fetch("/api/portal-release", {
-                  method: "POST",
-                  credentials: "include",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ autoUpdate: next }),
-                })
-                  .then((response) => (response.ok ? response.json() : null))
-                  .then((data: { version?: string; available?: string; autoUpdate?: boolean } | null) => {
-                    if (data && typeof data.version === "string") {
-                      setPortalRelease({ version: data.version, available: data.available || "", autoUpdate: data.autoUpdate !== false });
-                    }
-                  })
-                  .finally(() => setPortalBusy(false));
-              }}
-            />
-            {portalRelease && versionNewer(portalRelease.available, portalRelease.version) && portalRelease.autoUpdate === false ? (
-              <button
-                type="button"
-                className="save"
-                disabled={portalBusy}
-                onClick={() => {
-                  setPortalBusy(true);
-                  void fetch("/api/portal-release", {
-                    method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ update: true }),
-                  }).then((response) => {
-                    if (response.ok) window.location.reload();
-                    else setPortalBusy(false);
-                  });
-                }}
-              >
-                Update now
-              </button>
-            ) : null}
             <a className="db-link" href="#/database">
               <Database size={16} strokeWidth={1.75} aria-hidden="true" />
               Open database

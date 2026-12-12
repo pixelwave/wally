@@ -1,7 +1,0 @@
-Options -Indexes
-DirectoryIndex index.html
-CGIPassAuth On
-RewriteEngine On
-RewriteCond %{HTTP:Authorization} ^(.*)$
-RewriteRule ^ - [E=HTTP_AUTHORIZATION:%1]
-FallbackResource /index.php
