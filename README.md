@@ -28,7 +28,7 @@ A webspace has no long-running process. PHP serves the portal. One cron job, eve
 
 Unpack the release archive. The site the browser opens is the `public` directory inside that folder. `config.php` and `data/` stay next to `public`, not inside it.
 
-1. In the host's database panel, create a MariaDB database if the contract does not have one yet. Copy the host, the database name, the user, and the password into `config.php`. On IONOS the host looks like `db123.hosting-data.io`. It is not `localhost`. A contract often has only one database, and the installer adds its own tables there.
+1. In the host's database panel, create a MariaDB database for this install. Do not reuse another project's database. Copy the host, the database name, the user, and the password into `config.php`. On IONOS the host looks like `db123.hosting-data.io`. It is not `localhost`. The panel shows a separate user, usually `dbu` followed by digits.
 2. Copy `config.example.php` to `config.php` and fill in those four values.
 3. From the unpacked folder:
 
@@ -42,7 +42,7 @@ The portal calls `/api/login` at the hostname root. If the domain points at the 
 
 After uploading, directories need to be readable by the web server (`705`) and the files in `public` need to be readable (`604`). `config.php` stays `600`.
 
-The five-minute job is a server crontab, not the cron job page in the IONOS panel. That page only requests a web address, and only daily, weekly, or monthly. It does not run this script. Over SSH, add one line. Use `/usr/bin/php8.4-cli`, not `php`.
+The five-minute job is a server crontab. The IONOS page **Hosting → Cronjobs → Create cronjob** cannot do it. That form is an HTTP GET, and the finest daily choice is “at night (0–6)”, a time IONOS picks inside that window. A single night call can run after an early pull, and a change made later in the day waits until the next night. The script also runs only from the command line, so that HTTP address does nothing. Over SSH, add one line. Use `/usr/bin/php8.4-cli`, not `php`.
 
 ```cron
 */5 * * * * /usr/bin/php8.4-cli /homepages/…/htdocs/…/wally/bin/cron.php >> /homepages/…/htdocs/…/wally/data/cron.log 2>&1
