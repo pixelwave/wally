@@ -26,29 +26,29 @@ After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead 
 
 A webspace has no long-running process. PHP serves the portal. One cron job, every five minutes, builds today's picture when it is due and downloads a new frame firmware when one has been published. Saving the library marks the picture dirty. The next cron run builds it. Run the install command once so the first picture exists before the frame asks for it.
 
-The site root is the `public` directory. `config.php` and `data/` stay outside it.
+Unpack the release archive. The site the browser opens is the `public` directory inside that folder. `config.php` and `data/` stay next to `public`, not inside it.
 
-1. Create a MySQL or MariaDB database.
-2. Copy `config.example.php` to `config.php` and set the database host, name, user, and password.
-3. From the unpacked `wally` folder:
+1. In the host's database panel, create a MariaDB database if the contract does not have one yet. Copy the host, the database name, the user, and the password into `config.php`. On IONOS the host looks like `db123.hosting-data.io`. It is not `localhost`. A contract often has only one database, and the installer adds its own tables there.
+2. Copy `config.example.php` to `config.php` and fill in those four values.
+3. From the unpacked folder:
 
 ```sh
 /usr/bin/php8.4-cli bin/install.php
 ```
 
-4. Point the hostname at the `public` directory.
+4. Point the hostname at the `public` directory, not at the folder that contains it. On IONOS: **Domains & SSL**, select the domain, **Adjust usage** (`Verwendungsart anpassen`), **Connect to webspace**, then the pencil, and set the directory. For a folder uploaded as `/01_pwave/services/wally-frenze`, the directory is `/01_pwave/services/wally-frenze/public`. Set that domain's PHP version to 8.4 in the same area if it is not already.
 
-On IONOS the cron command is the PHP 8.4 CLI, not the bare `php` command. In the Cronjob Manager add one job:
+The portal calls `/api/login` at the hostname root. If the domain points at the parent folder, the pages sit under `/public/` and sign-in does not reach the program.
+
+After uploading, directories need to be readable by the web server (`705`) and the files in `public` need to be readable (`604`). `config.php` stays `600`.
+
+The five-minute job is a server crontab, not the cron job page in the IONOS panel. That page only requests a web address, and only daily, weekly, or monthly. It does not run this script. Over SSH, add one line. Use `/usr/bin/php8.4-cli`, not `php`.
 
 ```cron
-*/5 * * * *
+*/5 * * * * /usr/bin/php8.4-cli /homepages/…/htdocs/…/wally/bin/cron.php >> /homepages/…/htdocs/…/wally/data/cron.log 2>&1
 ```
 
-```text
-/usr/bin/php8.4-cli /kunden/homepages/…/htdocs/…/wally/bin/cron.php
-```
-
-Use the absolute path of `bin/cron.php` on that webspace. The `…` segments are the account and folder IONOS shows for the site. The job only starts the scheduler. The pull time is the hour you set in Settings, and changing that hour does not need a new cron job.
+On a contract created before 21 July 2026 the home directory starts with `/homepages/`, not `/home/www/`. `pwd` after login shows `htdocs`; `php8.4-cli -r "echo realpath('bin/cron.php');"` prints the path to put in the line. The job only starts the scheduler. The pull hour stays in Settings.
 
 Docker paints the overlay from its HTML. On a webspace the same portal is served, and the picture for the frame is drawn with PHP: the day, the forecast, and up to three appointments. Shared hosting does not provide the browser the container uses.
 
