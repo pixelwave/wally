@@ -1,0 +1,8 @@
+.git
+**/node_modules
+apps/web/dist
+webhost/data
+webhost/config.php
+**/.DS_Store
+server/__pycache__
+server/_epaper_dither.so

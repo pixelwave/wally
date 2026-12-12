@@ -1,0 +1,208 @@
+{
+  "pictures": [
+    {
+      "id": "up-mwgfmnwm-0g4zd8",
+      "name": "02.jpg",
+      "raw": "/raw/up-mwgfmnwm-0g4zd8.jpg",
+      "src": "/thumbs/up-mwgfmnwm-0g4zd8.jpg",
+      "style": {
+        "preset": "grayscale",
+        "scale": "cover",
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "rotation": 0,
+        "mirror": false,
+        "background": "white",
+        "exposure": 0.95,
+        "saturation": 0,
+        "toneMode": "contrast",
+        "contrast": 1.65,
+        "strength": 0.9,
+        "shadowBoost": 0,
+        "highlightCompress": 1.5,
+        "midpoint": 0.5,
+        "colorMethod": "lab",
+        "dither": "floyd-steinberg",
+        "compressDynamicRange": true
+      }
+    },
+    {
+      "id": "up-mwgfmnye-n3ardi",
+      "name": "03.jpg",
+      "raw": "/raw/up-mwgfmnye-n3ardi.jpg",
+      "src": "/thumbs/up-mwgfmnye-n3ardi.jpg"
+    },
+    {
+      "id": "up-mwgfmo0l-hro3wd",
+      "name": "04.jpg",
+      "raw": "/raw/up-mwgfmo0l-hro3wd.jpg",
+      "src": "/thumbs/up-mwgfmo0l-hro3wd.jpg"
+    },
+    {
+      "id": "up-mwgfmo2i-nn1ig7",
+      "name": "05.jpg",
+      "raw": "/raw/up-mwgfmo2i-nn1ig7.jpg",
+      "src": "/thumbs/up-mwgfmo2i-nn1ig7.jpg"
+    },
+    {
+      "id": "up-mwgfmo48-j5nrp8",
+      "name": "06.jpg",
+      "raw": "/raw/up-mwgfmo48-j5nrp8.jpg",
+      "src": "/thumbs/up-mwgfmo48-j5nrp8.jpg"
+    },
+    {
+      "id": "up-mwgfmo62-ngihz3",
+      "name": "07.jpg",
+      "raw": "/raw/up-mwgfmo62-ngihz3.jpg",
+      "src": "/thumbs/up-mwgfmo62-ngihz3.jpg"
+    },
+    {
+      "id": "up-mwgfmo7k-3xifjc",
+      "name": "08.jpg",
+      "raw": "/raw/up-mwgfmo7k-3xifjc.jpg",
+      "src": "/thumbs/up-mwgfmo7k-3xifjc.jpg"
+    },
+    {
+      "id": "up-mwgfmo97-2ybqg7",
+      "name": "09.jpg",
+      "raw": "/raw/up-mwgfmo97-2ybqg7.jpg",
+      "src": "/thumbs/up-mwgfmo97-2ybqg7.jpg"
+    },
+    {
+      "id": "up-mwgfmoay-j1vzns",
+      "name": "10.jpg",
+      "raw": "/raw/up-mwgfmoay-j1vzns.jpg",
+      "src": "/thumbs/up-mwgfmoay-j1vzns.jpg"
+    },
+    {
+      "id": "up-mwgfmoci-3h9f0g",
+      "name": "11.jpg",
+      "raw": "/raw/up-mwgfmoci-3h9f0g.jpg",
+      "src": "/thumbs/up-mwgfmoci-3h9f0g.jpg",
+      "style": {
+        "preset": "balanced",
+        "scale": "cover",
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "rotation": 0,
+        "mirror": false,
+        "background": "white",
+        "exposure": 1.1,
+        "saturation": 1.1,
+        "toneMode": "contrast",
+        "contrast": 1.2,
+        "strength": 0.7,
+        "shadowBoost": 0.1,
+        "highlightCompress": 1.3,
+        "midpoint": 0.5,
+        "colorMethod": "rgb",
+        "dither": "floyd-steinberg",
+        "compressDynamicRange": true
+      }
+    },
+    {
+      "id": "up-mwgfmoed-2ykena",
+      "name": "12.jpg",
+      "raw": "/raw/up-mwgfmoed-2ykena.jpg",
+      "src": "/thumbs/up-mwgfmoed-2ykena.jpg"
+    },
+    {
+      "id": "up-mwgfmog0-l6shxu",
+      "name": "13.jpg",
+      "raw": "/raw/up-mwgfmog0-l6shxu.jpg",
+      "src": "/thumbs/up-mwgfmog0-l6shxu.jpg"
+    },
+    {
+      "id": "up-mwgfmoi3-dn0s07",
+      "name": "14.jpg",
+      "raw": "/raw/up-mwgfmoi3-dn0s07.jpg",
+      "src": "/thumbs/up-mwgfmoi3-dn0s07.jpg",
+      "style": {
+        "preset": "balanced",
+        "scale": "custom",
+        "zoom": 3.386354940899389,
+        "panX": -1545.082376252923,
+        "panY": -2394.5975783564736,
+        "rotation": 0,
+        "mirror": false,
+        "background": "white",
+        "exposure": 1,
+        "saturation": 1,
+        "toneMode": "contrast",
+        "contrast": 1,
+        "strength": 0.9,
+        "shadowBoost": 0,
+        "highlightCompress": 1.5,
+        "midpoint": 0.5,
+        "colorMethod": "rgb",
+        "dither": "floyd-steinberg",
+        "compressDynamicRange": true
+      }
+    },
+    {
+      "id": "up-mwgfmnuo-8tome5",
+      "name": "01.jpg",
+      "raw": "/raw/up-mwgfmnuo-8tome5.jpg",
+      "src": "/thumbs/up-mwgfmnuo-8tome5.jpg"
+    },
+    {
+      "id": "up-mxgcbp2i-j0bss0",
+      "name": "cat.jpg",
+      "raw": "/raw/up-mxgcbp2i-j0bss0.jpg",
+      "src": "/thumbs/up-mxgcbp2i-j0bss0.jpg",
+      "style": {
+        "preset": "balanced",
+        "scale": "custom",
+        "zoom": 0.8020472409140629,
+        "panX": 0.46320790685094515,
+        "panY": -0.2104051486699161,
+        "rotation": 0,
+        "mirror": false,
+        "background": "white",
+        "exposure": 1,
+        "saturation": 1,
+        "toneMode": "contrast",
+        "contrast": 1.3,
+        "strength": 0.9,
+        "shadowBoost": 0,
+        "highlightCompress": 1.5,
+        "midpoint": 0.5,
+        "colorMethod": "rgb",
+        "dither": "floyd-steinberg",
+        "compressDynamicRange": true
+      }
+    }
+  ],
+  "assigned": {},
+  "usedIds": [],
+  "trashed": [],
+  "order": [
+    "up-mwgfmnwm-0g4zd8",
+    "up-mwgfmnye-n3ardi",
+    "up-mwgfmo0l-hro3wd",
+    "up-mwgfmo2i-nn1ig7",
+    "up-mwgfmo48-j5nrp8",
+    "up-mwgfmo62-ngihz3",
+    "up-mwgfmo7k-3xifjc",
+    "up-mwgfmo97-2ybqg7",
+    "up-mwgfmoay-j1vzns",
+    "up-mwgfmoci-3h9f0g",
+    "up-mwgfmoed-2ykena",
+    "up-mwgfmog0-l6shxu",
+    "up-mwgfmoi3-dn0s07",
+    "up-mwgfmnuo-8tome5",
+    "up-mxgcbp2i-j0bss0"
+  ],
+  "overlayOff": [],
+  "overlayOn": [],
+  "overlay": {
+    "enabled": true,
+    "templateId": "tiles",
+    "html": ""
+  },
+  "weekHold": {},
+  "randomIfEmpty": false,
+  "autoPopulate": true
+}
