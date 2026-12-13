@@ -204,5 +204,5 @@
   },
   "weekHold": {},
   "randomIfEmpty": false,
-  "autoPopulate": true
+  "autoPopulate": false
 }

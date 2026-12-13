@@ -4,7 +4,7 @@ Self-hosted portal for a Wally frame. It runs as a container. The frame download
 
 The first sign-in password is `wally`. Change it in Settings after you sign in. The frame uses that same password.
 
-Fifteen pictures are included. They are assigned from today onward. Trash a picture, then delete it, when you no longer want it. That uses the same Images controls as any picture you add later.
+Fifteen pictures are included. They start unassigned in Images. Assign them yourself, or turn on Auto populate. Trash a picture, then delete it, when you no longer want it.
 
 Pictures you upload are re-encoded to JPEG. The original file is not kept. A public calendar must be an `https` or `webcal` link. Private and local addresses are refused.
 

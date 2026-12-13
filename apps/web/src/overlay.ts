@@ -24,16 +24,6 @@ const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const EVENTS = [
-  { time: "11:00", title: "Gallery walk" },
-  { time: "09:30", title: "Studio visit" },
-  { time: "16:00", title: "Paper delivery" },
-  { time: "13:00", title: "Client review" },
-  { time: "10:00", title: "Print check" },
-  { time: "18:30", title: "Opening" },
-  { time: "12:00", title: "Market" },
-];
-
 const FALLBACK_PLACE: Place = {
   city: "Manhattan",
   region: "New York",
@@ -136,7 +126,6 @@ function condition(code: number) {
 }
 
 function dateFields(date: Date, place: Place = syncPlace()): OverlayValues {
-  const event = EVENTS[date.getDay()];
   const names = labelsFrom(place);
   return {
     weekday: WEEKDAYS[date.getDay()],
@@ -148,10 +137,10 @@ function dateFields(date: Date, place: Place = syncPlace()): OverlayValues {
     city: names.city,
     region: names.region,
     country: names.country,
-    "event.time": event.time,
-    "event.title": event.title,
-    "event.1.time": event.time,
-    "event.1.title": event.title,
+    "event.time": "",
+    "event.title": "",
+    "event.1.time": "",
+    "event.1.title": "",
     "event.2.time": "",
     "event.2.title": "",
     "event.3.time": "",

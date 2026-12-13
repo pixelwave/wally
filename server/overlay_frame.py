@@ -18,15 +18,6 @@ WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "S
 WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-EVENTS = [
-    ("11:00", "Gallery walk"),
-    ("09:30", "Studio visit"),
-    ("16:00", "Paper delivery"),
-    ("13:00", "Client review"),
-    ("10:00", "Print check"),
-    ("18:30", "Opening"),
-    ("12:00", "Market"),
-]
 BUILTIN_NAMES = {
     "tiles": "TILES",
     "margin": "MARGIN",
@@ -67,7 +58,7 @@ def overlay_html(library: dict, image_id: str) -> str:
 def overlay_values(day: str, events: list[tuple[str, str]] | None = None) -> dict[str, str]:
     date = datetime.strptime(day, "%Y-%m-%d")
     index = (date.weekday() + 1) % 7
-    slots = list(events)[:3] if events is not None else [EVENTS[index]]
+    slots = list(events or [])[:3]
     while len(slots) < 3:
         slots.append(("", ""))
     event_time, event_title = slots[0]
