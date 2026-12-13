@@ -1,5 +1,7 @@
 # WALLY
 
+<img width="7140" height="4000" alt="web" src="https://github.com/user-attachments/assets/c1122787-a2c5-44c5-af63-33d277988b4d" />
+
 Self-hosted portal for a Wally frame. It runs as a container. The frame downloads today's picture from the portal. It does not call GitHub.
 
 The first sign-in password is `wally`. Change it in Settings after you sign in. The frame uses that same password.
