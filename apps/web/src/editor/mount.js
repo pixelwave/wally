@@ -2,8 +2,6 @@ import { processImage } from "../../../../scripts/convert-portal/vendor/processo
 import { renderWebGL, showMoveWebGL } from "../../../../scripts/convert-portal/vendor/webgl/pipeline.js";
 import { SPECTRA6 } from "../../../../scripts/convert-portal/vendor/palettes.js";
 import { DITHER_ALGORITHMS, PRESETS } from "../../../../scripts/convert-portal/vendor/presets.js";
-import { isCustomStyle } from "../library.ts";
-
 const PANEL_W = 1200;
 const PANEL_H = 1600;
 const SPRITE = {
@@ -158,7 +156,9 @@ async function zlibWrap(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-export function bindEditor(root, { src, name, style, onClose, onSave, onClear }) {
+export function bindEditor(root, { src, name, style, onClose, onSave, onClear, defaultLook = "balanced" }) {
+  const looks = ["balanced", "dynamic", "vivid", "soft", "grayscale"];
+  if (!looks.includes(defaultLook)) defaultLook = "balanced";
   const ac = new AbortController();
   const signal = ac.signal;
   const $ = (id) => root.querySelector(`#${id}`);
@@ -255,7 +255,23 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
   }
 
   function selectedPreset() {
-    return root.querySelector("#presets button.is-on")?.dataset.preset || "balanced";
+    return root.querySelector("#presets button.is-on")?.dataset.preset || defaultLook;
+  }
+
+  function matchesLook(presetName) {
+    const recipe = PRESETS[presetName] || PRESETS.balanced;
+    if (scaleMode !== "cover" || transform.rotation || transform.flipH) return false;
+    if ($("background").value !== "white") return false;
+    if (selectedPreset() !== presetName) return false;
+    for (const key of ["exposure", "saturation", "contrast", "strength", "shadowBoost", "highlightCompress", "midpoint"]) {
+      if (recipe[key] === undefined) continue;
+      if (Math.abs(Number($(key).value) - recipe[key]) > 0.001) return false;
+    }
+    if ($("toneMode").value !== recipe.toneMode) return false;
+    if ($("colorMethod").value !== recipe.colorMethod) return false;
+    if ($("dither").value !== recipe.ditherAlgorithm) return false;
+    const compress = $("compressDynamicRange").getAttribute("aria-checked") === "true";
+    return compress === Boolean(recipe.compressDynamicRange);
   }
 
   function applyPreset() {
@@ -281,9 +297,9 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
       node.setAttribute("aria-checked", on ? "true" : "false");
     });
     if (!matched) {
-      const balanced = root.querySelector('#presets button[data-preset="balanced"]');
-      balanced?.classList.add("is-on");
-      balanced?.setAttribute("aria-checked", "true");
+      const fallback = root.querySelector(`#presets button[data-preset="${defaultLook}"]`);
+      fallback?.classList.add("is-on");
+      fallback?.setAttribute("aria-checked", "true");
     }
     if (apply) applyPreset();
   }
@@ -419,7 +435,7 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
       dither: $("dither").value,
       compressDynamicRange: $("compressDynamicRange").getAttribute("aria-checked") === "true",
     };
-    return isCustomStyle(next) ? next : null;
+    return matchesLook(defaultLook) ? null : next;
   }
 
   function syncRemove() {
@@ -427,7 +443,7 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
     if (button) button.disabled = read() === null;
   }
 
-  function applyBalanced() {
+  function applyDefault() {
     scaleMode = "cover";
     transform = { rotation: 0, flipH: false };
     zoom = 1;
@@ -435,7 +451,7 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
     panY = 0;
     compare = false;
     $("background").value = "white";
-    selectPreset("balanced", true);
+    selectPreset(defaultLook, true);
     syncScale();
     syncCompare();
     if (decoded) {
@@ -542,7 +558,7 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
     syncTone();
   } else {
     $("background").value = "white";
-    selectPreset("balanced", true);
+    selectPreset(defaultLook, true);
   }
   syncScale();
   syncCompare();
@@ -596,7 +612,7 @@ export function bindEditor(root, { src, name, style, onClose, onSave, onClear })
   }, { signal });
   $("saveStyle").addEventListener("click", () => onSave(read()), { signal });
   $("removePreset").addEventListener("click", () => {
-    applyBalanced();
+    applyDefault();
     onClear();
   }, { signal });
   $("downloadStyle").addEventListener("click", () => void download(), { signal });

@@ -4,6 +4,14 @@ const SETTINGS_KEY = "wally-settings";
 
 export type Appearance = "auto" | "day" | "night";
 
+export const IMAGE_LOOKS = ["balanced", "dynamic", "vivid", "soft", "grayscale"] as const;
+
+export type ImageLook = (typeof IMAGE_LOOKS)[number];
+
+export function imageLookOf(value: unknown): ImageLook {
+  return IMAGE_LOOKS.includes(value as ImageLook) ? (value as ImageLook) : "balanced";
+}
+
 export type PortalSettings = {
   location: string;
   locationName: string;
@@ -17,6 +25,7 @@ export type PortalSettings = {
   updateTime: string;
   intervalHours: number;
   appearance: Appearance;
+  defaultLook: ImageLook;
 };
 
 const FACTORY: PortalSettings = {
@@ -32,6 +41,7 @@ const FACTORY: PortalSettings = {
   updateTime: "01:00",
   intervalHours: 24,
   appearance: "day",
+  defaultLook: "balanced",
 };
 
 export function appearanceOf(value: unknown): Appearance {
@@ -60,6 +70,7 @@ export type PortalRecord = {
   appearance: Appearance;
   customColors: (string | null)[];
   tilesTone: TilesTone;
+  defaultLook: ImageLook;
 };
 
 const TONE_KEY = "wally-tiles-tone";
@@ -91,6 +102,7 @@ export function readPortalRecord(): PortalRecord {
     appearance: settings.appearance,
     customColors: [colorOf(colors[0]), colorOf(colors[1]), colorOf(colors[2])],
     tilesTone: tone,
+    defaultLook: settings.defaultLook,
   };
 }
 
@@ -172,6 +184,7 @@ export function readPortalSettings(): PortalSettings {
       updateTime: pullTimeOf(parsed.updateTime),
       intervalHours: Number.isInteger(hours) && hours >= 1 && hours <= 24 ? hours : FACTORY.intervalHours,
       appearance: appearanceOf(parsed.appearance),
+      defaultLook: imageLookOf(parsed.defaultLook),
     };
   } catch {
     return FACTORY;

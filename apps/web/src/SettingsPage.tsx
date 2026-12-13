@@ -6,13 +6,20 @@ import grainV from "../public/frame/grain-blend-v.png";
 import "./settings-page.css";
 import { chargeTone } from "./charge";
 import { formatWhen, hoursOf, pullTimeOf, schedule } from "./frame-clock";
-import { savePicturePlan } from "./library";
-import { appearanceOf, applyAppearance, readPortalRecord, savePortalRecord, syncPortalSettings, type Appearance, type PortalRecord } from "./portal-settings";
+import { loadLibrary, savePicturePlan } from "./library";
+import { appearanceOf, applyAppearance, imageLookOf, readPortalRecord, savePortalRecord, syncPortalSettings, IMAGE_LOOKS, type Appearance, type ImageLook, type PortalRecord } from "./portal-settings";
 import type { FrameEvent, FrameTrace } from "./FrameLog";
 import releases from "../../../versions/releases.json";
 
 const SETTINGS_KEY = "wally-settings";
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
+const LOOK_LABELS: Record<ImageLook, string> = {
+  balanced: "Balanced",
+  dynamic: "Dynamic",
+  vivid: "Vivid",
+  soft: "Soft",
+  grayscale: "Grayscale",
+};
 const SWATCHES = [
   { name: "Walnut", color: "#826b59" },
   { name: "Oak", color: "#D5B281" },
@@ -38,6 +45,7 @@ type Settings = {
   calendarUrl: string;
   randomIfEmpty: boolean;
   autoPopulate: boolean;
+  defaultLook: ImageLook;
   customColors: (string | null)[];
   updateTime: string;
   intervalHours: number;
@@ -69,6 +77,7 @@ const FACTORY: Settings = {
   calendarUrl: "",
   randomIfEmpty: false,
   autoPopulate: false,
+  defaultLook: "balanced",
   customColors: [null, null, null],
   updateTime: "01:00",
   intervalHours: 24,
@@ -178,6 +187,7 @@ function readSettings(): Settings {
       placeTimezone: typeof parsed.latitude === "number" && typeof parsed.placeTimezone === "string" ? parsed.placeTimezone : "",
       intervalHours: Math.min(24, Math.max(1, Number(parsed.intervalHours) || FACTORY.intervalHours)),
       appearance: appearanceOf(parsed.appearance),
+      defaultLook: imageLookOf(parsed.defaultLook),
     };
   } catch {
     return FACTORY;
@@ -387,6 +397,7 @@ export default function SettingsPage() {
       appearance: next.appearance,
       customColors: next.customColors.map((color) => (color && /^#[0-9a-fA-F]{6}$/.test(color) ? color.toLowerCase() : null)),
       tilesTone: tone ?? readPortalRecord().tilesTone,
+      defaultLook: imageLookOf(next.defaultLook),
     });
   }
 
@@ -441,6 +452,7 @@ export default function SettingsPage() {
       await syncPortalSettings();
       if (cancel || portalTouched.current || urlsTouched.current) return;
       const next = readSettings();
+      next.defaultLook = readPortalRecord().defaultLook;
       const [calendarResponse, weatherResponse] = await Promise.all([
         fetch("/api/calendar", { credentials: "include", cache: "no-store" }),
         fetch("/api/weather", { credentials: "include", cache: "no-store" }),
@@ -779,6 +791,15 @@ export default function SettingsPage() {
           <p className={calendarNote && calendarNote !== "Public calendar linked." ? "hint is-error" : "hint"}>
             {calendarNote || "A public iCal link. In Apple Calendar, share the calendar, turn on Public Calendar, and paste that link."}
           </p>
+          <div className="line-action">
+            <span>Image look</span>
+            <select aria-label="Image look" value={settings.defaultLook} onChange={(event) => commitPortal({ ...settings, defaultLook: imageLookOf(event.target.value) })}>
+              {IMAGE_LOOKS.map((look) => (
+                <option key={look} value={look}>{LOOK_LABELS[look]}</option>
+              ))}
+            </select>
+          </div>
+          <p className="hint">Pictures without their own style use this look.</p>
           <Toggle on={settings.randomIfEmpty} label="Random if empty" detail="Picks a random available picture if none is assigned." onChange={(next) => savePlan({ randomIfEmpty: next })} />
           <Toggle on={settings.autoPopulate} label="Auto populate" detail="Assigns every pending picture now and they auto-rotate." onChange={(next) => savePlan({ autoPopulate: next })} />
         </section>

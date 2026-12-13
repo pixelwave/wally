@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { ImageStyle, Picture } from "./library";
+import { imageLookOf, syncPortalSettings } from "./portal-settings";
 import "./style-editor.css";
 
 export default function StyleEditor({
@@ -28,12 +29,13 @@ export default function StyleEditor({
     document.body.style.overflow = "hidden";
     let dead = false;
     let api: { destroy: () => void } | null = null;
-    void import("./editor/mount.js").then((mod) => {
+    void Promise.all([import("./editor/mount.js"), syncPortalSettings()]).then(([mod, portal]) => {
       if (dead || !hostRef.current) return;
       api = mod.bindEditor(hostRef.current, {
         src: picture.src,
         name: picture.name,
         style: picture.style ?? null,
+        defaultLook: imageLookOf(portal.defaultLook),
         onClose: () => closeRef.current(),
         onSave: (style) => saveRef.current(style),
         onClear: () => clearRef.current(),
