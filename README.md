@@ -10,6 +10,8 @@ Fifteen pictures are included. They start unassigned in Images. Assign them your
 
 Pictures you upload are re-encoded to JPEG. The original file is not kept. A public calendar must be an `https` or `webcal` link. Private and local addresses are refused.
 
+https://github.com/user-attachments/assets/ef4b1ab7-6c43-4548-bdff-154e8c50a038
+
 ## Docker
 
 Docker keeps a process running. It builds today's picture when you save the library, at 00:00:20 in the frame's time zone, and again ten minutes before the frame's daily pull.
@@ -29,6 +31,8 @@ The container paints the overlay from its HTML, then dithers the picture for the
 ## Frame
 
 On the frame's setup page, **Wally address** is the site origin. Use `https://` and no path, for example `https://wally.example`. The frame checks in at `https://wally.example/api/device/report` and downloads the picture from `https://wally.example/wally`. **Wally password** is the portal password from Settings.
+
+https://github.com/user-attachments/assets/6a7a451b-deaf-42b9-8ffa-4dedb33243df
 
 ## Firmware
 
