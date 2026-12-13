@@ -86,6 +86,13 @@ def _text(value: object, limit: int) -> str:
     return "".join(ch for ch in value if ch.isprintable() or ch == "\n").strip()[:limit]
 
 
+LOOKS = ("balanced", "dynamic", "vivid", "soft", "grayscale")
+
+
+def look_name(value: object) -> str:
+    return value if isinstance(value, str) and value in LOOKS else "balanced"
+
+
 def portal_record(raw: object) -> dict:
     data = raw if isinstance(raw, dict) else {}
     latitude = data.get("latitude")
@@ -111,6 +118,7 @@ def portal_record(raw: object) -> dict:
         "appearance": appearance if appearance in ("auto", "day", "night") else "day",
         "customColors": swatches,
         "tilesTone": "night" if data.get("tilesTone") == "night" else "day",
+        "defaultLook": look_name(data.get("defaultLook")),
     }
 
 
@@ -309,6 +317,29 @@ def source_path(zone_name: str = "UTC") -> Path:
     return path
 
 
+def default_look() -> str:
+    raw = STORE.meta_get("portal")
+    if not raw:
+        return "balanced"
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return "balanced"
+    if not isinstance(parsed, dict):
+        return "balanced"
+    return look_name(parsed.get("defaultLook"))
+
+
+def tone_style(style: dict | None) -> dict | None:
+    """A saved style wins. An empty picture uses the portal look. Balanced stays unset."""
+    if isinstance(style, dict) and style:
+        return style
+    look = default_look()
+    if look == "balanced":
+        return None
+    return {"preset": look}
+
+
 def calendar_lines(day: str, zone_name: str) -> list[tuple[str, str]]:
     """Appointments for the day. Empty when no calendar is saved or the day has none."""
     url = (STORE.meta_get("calendar_url") or "").strip()
@@ -428,7 +459,8 @@ def render_pair(zone_name: str = "UTC") -> tuple[bytes, bytes, str]:
     if found is None:
         raise FileNotFoundError("no frame source")
     path, style, image_id = found
-    framed = image_store.frame_image(path, style, image_store.PANEL_W, image_store.PANEL_H)
+    packed_style = tone_style(style if isinstance(style, dict) else None)
+    framed = image_store.frame_image(path, style if isinstance(style, dict) else None, image_store.PANEL_W, image_store.PANEL_H)
     week_jpeg = image_store.thumb_jpeg(framed)
     library = STORE.export_library()
     html = overlay_frame.overlay_html(library, image_id)
@@ -439,7 +471,7 @@ def render_pair(zone_name: str = "UTC") -> tuple[bytes, bytes, str]:
             framed = overlay_frame.paint_overlay(framed, html, day, events, forecast_values(day, events))
         except Exception as exc:
             print(f"Overlay skipped: {exc}", flush=True)
-    return week_jpeg, image_store.pack_framed(framed, style), image_id
+    return week_jpeg, image_store.pack_framed(framed, packed_style), image_id
 
 
 def render(zone_name: str = "UTC") -> bytes:
@@ -470,7 +502,7 @@ def frame_signature(zone_name: str) -> str | None:
     payload = json.dumps(
         {
             "image": image_id,
-            "style": style,
+            "style": tone_style(style if isinstance(style, dict) else None),
             "path": str(path),
             "mtime_ns": stat.st_mtime_ns,
             "size": stat.st_size,
@@ -1730,7 +1762,10 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 self._json(400, {"ok": False, "error": "Missing portal settings"})
                 return
+            previous = default_look()
             STORE.meta_set("portal", json.dumps(portal_record(payload), separators=(",", ":")))
+            if default_look() != previous:
+                WAKE.set()
         self._json(200, self._portal_body())
 
     def _templates_body(self) -> dict:

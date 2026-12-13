@@ -6,6 +6,7 @@ export function bindEditor(
     src: string;
     name: string;
     style: ImageStyle | null;
+    defaultLook?: string;
     onClose: () => void;
     onSave: (style: ImageStyle | null) => void;
     onClear: () => void;
