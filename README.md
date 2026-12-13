@@ -1,3 +1,7 @@
+If you find my work useful, please consider supporting:
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-pixelWAVE-ea4aaa?logo=github-sponsors&logoColor=white)](https://donate.p-wave.de/) [![MakerWorld](https://img.shields.io/badge/MakerWorld-pixelWAVE-00AE42?logo=bambulab&logoColor=white)](https://makerworld.com/en/models/3807186)
+
 # WALLY
 
 <img width="7140" height="4000" alt="web" src="https://github.com/user-attachments/assets/c1122787-a2c5-44c5-af63-33d277988b4d" />
@@ -29,6 +33,8 @@ After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead 
 The container paints the overlay from its HTML, then dithers the picture for the frame.
 
 ## Frame
+
+SEE FULL BUILD ON → [![MakerWorld](https://img.shields.io/badge/MakerWorld-pixelWAVE-00AE42?logo=bambulab&logoColor=white)](https://makerworld.com/en/models/3807186)
 
 On the frame's setup page, **Wally address** is the site origin. Use `https://` and no path, for example `https://wally.example`. The frame checks in at `https://wally.example/api/device/report` and downloads the picture from `https://wally.example/wally`. **Wally password** is the portal password from Settings.
 
