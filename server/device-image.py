@@ -177,14 +177,13 @@ def login_succeeded(ip: str) -> None:
 
 
 def seed_defaults() -> None:
-    """A new catalog assigns the shipped pictures from today. Later edits stay."""
+    """A new catalog leaves the shipped pictures unassigned. Later edits stay."""
     if STORE.meta_get("seeded") == "1":
         return
-    STORE.meta_set("auto_populate", "1")
-    STORE.meta_set("random_if_empty", "0")
-    with LOCK:
-        today = zoned_today(active_zone_name())
-    STORE.plan_assignments(today)
+    if STORE.meta_get("auto_populate") is None:
+        STORE.meta_set("auto_populate", "0")
+    if STORE.meta_get("random_if_empty") is None:
+        STORE.meta_set("random_if_empty", "0")
     STORE.meta_set("seeded", "1")
 
 
@@ -310,11 +309,11 @@ def source_path(zone_name: str = "UTC") -> Path:
     return path
 
 
-def calendar_lines(day: str, zone_name: str) -> list[tuple[str, str]] | None:
-    """None keeps the sample appointment. A list replaces it, including an empty day."""
+def calendar_lines(day: str, zone_name: str) -> list[tuple[str, str]]:
+    """Appointments for the day. Empty when no calendar is saved or the day has none."""
     url = (STORE.meta_get("calendar_url") or "").strip()
     if not url:
-        return None
+        return []
     try:
         found = calendar_ics.events_on(url, day, zone_name, 3)
     except ValueError as exc:
@@ -465,7 +464,9 @@ def frame_signature(zone_name: str) -> str | None:
     enabled = overlay.get("enabled") is not False
     forced_on = image_id in (library.get("overlayOn") or [])
     forced_off = image_id in (library.get("overlayOff") or [])
-    forecast = forecast_values(zoned_today(zone_name), None)
+    day = zoned_today(zone_name)
+    events = calendar_lines(day, zone_name)
+    forecast = forecast_values(day, events)
     payload = json.dumps(
         {
             "image": image_id,
@@ -477,6 +478,7 @@ def frame_signature(zone_name: str) -> str | None:
             "overlayPainted": True,
             "overlayActive": bool(forced_on or (enabled and not forced_off)),
             "dither": "spectra6",
+            "events": events,
             "forecast": {key: forecast.get(key) for key in ("city", "high", "low", "rain", "condition", "temp")},
         },
         sort_keys=True,
