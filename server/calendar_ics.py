@@ -16,7 +16,8 @@ _TTL = 600
 _LIMIT = 1_500_000
 
 
-def public_url(raw: str) -> str:
+def canonical_url(raw: str) -> str:
+    """https form of a public calendar link, with no fragment. This does not resolve DNS."""
     text = raw.strip()
     if text.startswith("webcal://"):
         text = "https://" + text[len("webcal://") :]
@@ -26,6 +27,10 @@ def public_url(raw: str) -> str:
     host = parts.hostname or ""
     if parts.scheme != "https" or not host or parts.username or parts.password:
         raise ValueError("Use a public https or webcal link")
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
+
+
+def _require_public_host(host: str) -> None:
     try:
         infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
@@ -34,7 +39,12 @@ def public_url(raw: str) -> str:
         ip = ipaddress.ip_address(info[4][0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
             raise ValueError("That calendar address is not public")
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
+
+
+def public_url(raw: str) -> str:
+    current = canonical_url(raw)
+    _require_public_host(urlsplit(current).hostname or "")
+    return current
 
 
 class _PublicRedirect(urllib.request.HTTPRedirectHandler):
@@ -44,10 +54,12 @@ class _PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def fetch_ics(url: str) -> str:
-    current = public_url(url)
+    current = canonical_url(url)
     cached = _CACHE.get(current)
+    # A cached feed was already accepted as a public calendar. Skip DNS until it expires.
     if cached and time.monotonic() - cached[0] < _TTL:
         return cached[1]
+    _require_public_host(urlsplit(current).hostname or "")
     opener = urllib.request.build_opener(_PublicRedirect)
     request = urllib.request.Request(current, headers={"User-Agent": "Wally"})
     try:
