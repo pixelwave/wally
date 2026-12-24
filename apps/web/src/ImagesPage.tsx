@@ -164,13 +164,18 @@ export default function ImagesPage() {
       for (const picture of pictures) styleSig.current.set(picture.id, thumbSig(picture));
       const savedPictures = saved.pictures;
       if (savedPictures) {
-        setPictures((current) => current.map((picture) => {
-          const next = savedPictures.find((item) => item.id === picture.id);
-          if (!next) return picture;
-          const src = next.src.split("?")[0];
-          if (src === picture.src.split("?")[0] && next.raw === picture.raw) return picture;
-          return { ...picture, src, raw: next.raw };
-        }));
+        setPictures((current) => {
+          let changedPicture = false;
+          const nextPictures = current.map((picture) => {
+            const next = savedPictures.find((item) => item.id === picture.id);
+            if (!next) return picture;
+            const src = next.src.split("?")[0];
+            if (src === picture.src.split("?")[0] && next.raw === picture.raw) return picture;
+            changedPicture = true;
+            return { ...picture, src, raw: next.raw };
+          });
+          return changedPicture ? nextPictures : current;
+        });
       }
       if (changed.length === 0) return;
       const version = Date.now();
