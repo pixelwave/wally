@@ -6,7 +6,9 @@ If you find my work useful, please consider supporting:
 
 <img width="7140" height="4000" alt="web" src="https://github.com/user-attachments/assets/c1122787-a2c5-44c5-af63-33d277988b4d" />
 
-Self-hosted portal for a Wally frame. It runs as a container. The frame downloads today's picture from the portal. It does not call GitHub.
+Self-hosted portal for a Wally frame. It runs as a Docker container. The frame downloads today's picture from the portal. It does not call GitHub.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 The first sign-in password is `wally`. Change it in Settings after you sign in. The frame uses that same password.
 
@@ -28,7 +30,7 @@ Open `http://<host>:8080`.
 
 The `wally-data` volume holds the library, the password, and the prepared frame. Keep that volume when you update the image.
 
-After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead of building. That tag is the update. `docker compose pull` and `docker compose up -d` install it. A release also has a version tag, for example `ghcr.io/pixelwave/wally:2026.50.2`.
+After a published release you can pull `ghcr.io/pixelwave/wally:latest` instead of building. That tag is the update. `docker compose pull` and `docker compose up -d` install it. A release also has a version tag, for example `ghcr.io/pixelwave/wally:2026.52.1`.
 
 The container paints the overlay from its HTML, then dithers the picture for the frame.
 

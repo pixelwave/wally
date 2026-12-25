@@ -13,13 +13,12 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-The license covers the WALLY program: the portal, the webspace package,
-and the container build. Pictures you upload, the library you arrange,
-and a calendar feed you connect are your data. The AGPL does not apply
-to that data.
+The license covers the WALLY program: the portal and the container build.
+Pictures you upload, the library you arrange, and a calendar feed you
+connect are your data. The AGPL does not apply to that data.
 
 Corresponding source for an official image tag is the git tag that built
 that image, in https://github.com/pixelwave/wally
 
-The container and the webspace package draw text with DejaVu fonts.
-Those font files remain under their own license. See webhost/fonts/COPYRIGHT.
+The container draws overlay text with DejaVu fonts. Those font files
+remain under their own license.
